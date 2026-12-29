@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+
+# Regenerated intermediate artifacts from cap/run_cap.py
+cap/*.log
+cap/constants.json
+cap/center.json
+cap/panels.json
+cap/margins.json
+cap/matrix.json
+cap/matrix_data.json
+cap/matrix_bounds.json
+cap/matrix_envelopes.json
+cap/timings.json

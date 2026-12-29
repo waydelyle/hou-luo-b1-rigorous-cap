@@ -1,0 +1,9 @@
+# Core CAP replay and certificate verification
+python-flint>=0.7.0
+
+# Independent physical-space quadrature audit (verification/independent_audit.py)
+mpmath>=1.3.0
+
+# Diagnostic figure regeneration (figures/make_diagnostic.py)
+numpy>=1.26.0
+matplotlib>=3.8.0
