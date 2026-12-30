@@ -1,6 +1,6 @@
 # A Smooth Self-Similar Blow-Up Profile of the 1D Hou-Luo Model Near c_1 = 2.447674694067243
 
-**Abstract.** We give a whole-line computer-assisted proof of the existence, `C^inf(R)` smoothness, positivity, local uniqueness, and 15-digit scaling exponent `c_1` for an unstable self-similar blow-up profile (`B1`) of the one-dimensional Hou-Luo model on the entire real line `R`. The proof uses a Newton-Kantorovich / radii-polynomial contraction argument in a weighted `L^inf(R)` space with explicit whole-line bounds for the nonlocal Hilbert-transform kernel, origin singularity, and far-field algebraic decay, with all finite inequalities verified in rigorous `flint.arb` ball arithmetic.
+**Abstract.** We give a whole-line computer-assisted proof of the existence, `C^inf(R)` smoothness, positivity, local uniqueness, and 15-digit scaling exponent `c_1` for the `B1` self-similar blow-up profile (numerically identified as the first unstable branch) of the one-dimensional Hou-Luo model on the entire real line `R`. The proof uses a Newton-Kantorovich / radii-polynomial contraction argument in a weighted `L^inf(R)` space with explicit whole-line bounds for the nonlocal Hilbert-transform kernel, origin singularity, and far-field algebraic decay, with all finite inequalities verified in rigorous `flint.arb` ball arithmetic. We also prove strict separation from the ground state `B0` (via `c_1`) and from the monotone smooth profiles of Huang, Qin, Wang, and Wei (`arXiv:2308.01528`) via non-monotonicity of `W(X)/X`.
 
 **Conventions.** `X = e^s > 0`, a prime on functions of `s` denotes `d/ds`, `k = 2/pi`, and `(K*W)(s) = int_R K(r) W(s+r) dr` (a correlation).
 
@@ -44,7 +44,7 @@ solves the 1D Hou-Luo model on `R x [0,T)`, is `C^inf` smooth there, and blows u
 
 | Statement | Status |
 |---|---|
-| Morse index 1 and unstable eigenvalue `lambda_1 ~= 0.37384686` | Numerical identification only; no interval-certified eigenvalue enclosure is proved here |
+| Morse index 1 and unstable eigenvalue `lambda_1 ~= 0.37384686` | Not proved in this work; a companion follow-up (`waydelyle/hou-luo-unstable-hierarchy-cap`, `doi:10.5281/zenodo.25765631`, v1.0.1 `doi:10.5281/zenodo.25797578`) certifies `lambda_1 in [0.373846860274966, 0.373846860278541]` (Morse index `>= 1`), while exact Morse index 1 remains open |
 | Stability or instability theorem | Not proved |
 | Global uniqueness outside `B(Wbar, 1e-6)` | Not proved; uniqueness is strictly local in the ball of radius `r* = 1e-6` |
 | Branch label `B1` | Numerical identification via the center `Wbar` and scaling exponent `c_1` |
@@ -427,16 +427,16 @@ All inequalities below are rigorously verified in `flint.arb` ball arithmetic by
 | `Z_1` smooth interpolation | `<= 0.09218681` (`0.092186804068408318612357`) |
 | `Z_1` nonlocal Hilbert / logarithmic | `<= 0.07664170` (`0.076641698756479938081402`) |
 | `Z_1` exterior / two tails | `<= 0.00113905` (`0.001139045879672091952065`) |
-| `Z_0 + Z_1` total | `<= 0.1702791` (`0.1702791020602601490316`) |
-| `Z_2` on `B*` (`r* = 1e-6`) | `<= 161268.68` (`161268.681947829632907`) |
-| `p_cons(r_0)` at `r_0 = 1.3e-16` | `<= -4.3050e-18 < 0` (contraction `<= 0.170280`) |
+| `Z_0 + Z_1` total | `<= 0.1702792` (`0.1702791020602601490316`) |
+| `Z_2` on `B*` (`r* = 1e-6`) | `<= 161268.69` (`161268.681947829632907`) |
+| `p_cons(r_0)` at `r_0 = 1.3e-16` | `<= -4.3049e-18 < 0` (contraction `<= 0.170280`) |
 | `p_cons(r*)` at `r* = 1e-6` | `<= -6.6845e-7 < 0` (contraction `<= 0.331548`) |
-| Certified root window `[r_min, r_max]` | `[1.2481e-16, 5.1450e-6]` |
+| Certified root window `[r_min, r_max]` | `[1.2482e-16, 5.1449e-6]` |
 | Certified exponent `c_1` | `[2.44767469406724250878136, 2.44767469406724327917807]` |
 
 ## 10. Proof of Theorem 1
 
-By the Section 9 lower bounds `inf_R V >= 0.16713057 > 0`, `c - 2 >= 0.44767173 > 0`, and `1/c - beta >= 0.15855052 > 0`, the closed ball `B* = B(Wbar, 1e-6)` is contained in the open domain `U_0`. By Lemmas 3 and 4, `F` is `C^1` on `B*` with `||A D^2G(W)|| <= Z_2 <= 161268.68`. By Lemmas 7 to 13 and the Section 9 bounds on `Y_0`, `Z_0`, `Z_1`, and `Z_2`, the radii polynomial satisfies `p_cons(r_0) <= -4.3050e-18 < 0` at `r_0 = 1.3e-16` and `p_cons(r*) <= -6.6845e-7 < 0` at `r* = 1e-6`. Applying Lemma 6 at `r_0` yields a zero `W` of `F` with `||W - Wbar|| <= 1.3e-16`, and applying Lemma 6 at `r*` proves that `W` is the unique zero of `F` in `B(Wbar, 1e-6)`.
+By the Section 9 lower bounds `inf_R V >= 0.16713057 > 0`, `c - 2 >= 0.44767173 > 0`, and `1/c - beta >= 0.15855052 > 0`, the closed ball `B* = B(Wbar, 1e-6)` is contained in the open domain `U_0`. By Lemmas 3 and 4, `F` is `C^1` on `B*` with `||A D^2G(W)|| <= Z_2 <= 161268.69`. By Lemmas 7 to 13 and the Section 9 bounds on `Y_0`, `Z_0`, `Z_1`, and `Z_2`, the radii polynomial satisfies `p_cons(r_0) <= -4.3049e-18 < 0` at `r_0 = 1.3e-16` and `p_cons(r*) <= -6.6845e-7 < 0` at `r* = 1e-6`. Applying Lemma 6 at `r_0` yields a zero `W` of `F` with `||W - Wbar|| <= 1.3e-16`, and applying Lemma 6 at `r*` proves that `W` is the unique zero of `F` in `B(Wbar, 1e-6)`.
 
 By Lemma 1(c), the scaling exponent satisfies
 
@@ -448,12 +448,14 @@ which rigorously encloses `c_1 in [2.44767469406724250878136, 2.4476746940672432
 
 ## 11. Remarks and references
 
-1. **Strict separation from the ground state `B0`.** The published stable self-similar ground state `B0` of the 1D Hou-Luo model was rigorously constructed by Chen, Hou, and Huang (`arXiv:2106.05422`) and refined by Chen (`arXiv:2308.01528`), with scaling exponent `c_0 = 2.99870 +/- 0.00006`. Our certified interval for `c_1` is strictly disjoint from `c_0` (separated by more than `0.55`), proving that `W` is a distinct self-similar blow-up profile.
-2. **Unstable blow-up hierarchy.** Numerical families of unstable self-similar profiles for 1D hydrodynamic blow-up models were explored by Wang et al. (`arXiv:2509.14185`), and a high-precision numerical hierarchy of unstable 1D Hou-Luo profiles (`B1` through `B8`) is documented at `https://github.com/waydelyle/hou-luo-unstable-blowup-hierarchy`. The present work provides a whole-line computer-assisted proof for the first unstable branch `B1`.
-3. **Open eigenvalue problem (Morse index 1).** Linearizing in self-similar time `sigma = -log tau` with perturbations `e^(mu sigma)` yields
+1. **Strict separation from the ground state `B0` and from monotone smooth profiles.**
+   - *Ground state `B0` (`arXiv:2106.05422`):* J. Chen, T. Y. Hou, and D. Huang (*Asymptotically self-similar blowup of the Hou-Luo model for the 3D Euler equations*, `arXiv:2106.05422`) rigorously constructed the stable ground state `B0` of the 1D Hou-Luo model via a computer-assisted proof, with scaling exponent `c_0 = 2.99870 +/- 0.00006`. Our certified interval for `c_1` is strictly disjoint from `c_0` (separated by more than `0.55`), proving that `W` is distinct from `B0`.
+   - *Analytic smooth-profile existence (`arXiv:2308.01528`):* D. Huang, X. Qin, X. Wang, and D. Wei (*Exact self-similar finite-time blowup of the Hou-Luo model with smooth profiles*, `arXiv:2308.01528`) gave an earlier analytic proof of existence of a smooth exact self-similar profile of the 1D Hou-Luo model with scaling exponent `c_l in (2, 4.53)`. Because `(2, 4.53)` contains our `c_1` interval, the exponent enclosure alone does not separate `B1` from their profile. However, their construction yields a profile for which `W(X)/X` is non-increasing for all `X >= 0`. By Theorem 1, our certified `B1` profile satisfies `lim_{X -> 0+} W(X)/X = W_X(0) = 4/c_1 in (1.6342040, 1.6342041)` (`~= 1.6342`), whereas at `X = 0.3668` (near its maximum `~3.3027` at `X ~= 0.3712`) the explicit center satisfies `Wbar(X)/X ~= 3.3008` and `|W(X) - Wbar(X)| <= r_0 omega(X) <= 1.3e-16 * X`, forcing `W(X)/X > 3.30 > 1.64 > W_X(0)`. Because `W(X)/X` rises from `1.6342` to `3.3008` instead of being non-increasing, the certified `B1` profile is rigorously distinct from the monotone profiles of `arXiv:2308.01528`.
+2. **Unstable blow-up hierarchy.** Y. Wang et al. (*Discovery of unstable singularities*, `arXiv:2509.14185`) conducted a numerical exploration of unstable self-similar blow-up profiles for other PDE models (their study does not treat the 1D Hou-Luo model). A high-precision numerical hierarchy of unstable 1D Hou-Luo profiles (`B1` through `B8`) is documented in our numerical precursor at `https://github.com/waydelyle/hou-luo-unstable-blowup-hierarchy` (`doi:10.5281/zenodo.25756826`). The present work provides a whole-line computer-assisted proof for the first unstable branch `B1`.
+3. **Unstable eigenvalue and Morse index.** Linearizing in self-similar time `sigma = -log tau` with perturbations `e^(mu sigma)` yields
    ```text
    mu w + w + (cX+U) w_X + u W_X = th_X,
    mu th - (c-2) th + (cX+U) th_X + u Theta_X = 0,     u_X = H(w), u(0) = 0.
    ```
-   Two symmetry modes are explicit: `mu = 1` from time translation, and `mu = 0` from spatial dilation. Numerically, `B1` exhibits a single genuine unstable eigenvalue near `lambda_1 ~= 0.37384686` (Morse index 1). Certifying this eigenvalue and excluding additional spectrum in `Re mu >= 0` requires a separate spectral enclosure argument, since the spectrum of `DG(Wbar)` is distinct from the fixed-`c` linearized operator above.
-4. **Reproducibility and independent audit.** Running `cap/run_cap.py` regenerates all proof stages from `cap/b1_highprec.json` and `cap/mesh.json` and verifies `cap/b1_cap_certificate.json` via `verification/verify_certificate.py`. An independent zero-trust audit (`verification/independent_audit.py`) checks `python-flint` ball-arithmetic primitives, re-evaluates the radii polynomial and `c_1` enclosure, and directly evaluates the canonical physical-space 1D Hou-Luo ODE residuals at 20 off-node points across `X in [2.08e-20, 6.85e+59]`, confirming relative residuals `<= 2.2e-34`.
+   Two symmetry modes are explicit: `mu = 1` from time translation, and `mu = 0` from spatial dilation. Numerically, `B1` exhibits a single genuine unstable eigenvalue near `lambda_1 ~= 0.37384686` (Morse index 1). Certifying this eigenvalue requires a separate spectral enclosure argument, since the spectrum of `DG(Wbar)` is distinct from the fixed-`c` linearized operator above. In our follow-up repository `https://github.com/waydelyle/hou-luo-unstable-hierarchy-cap` (`doi:10.5281/zenodo.25765631`, v1.0.1 `doi:10.5281/zenodo.25797578`, concept `doi:10.5281/zenodo.25765630`), this certified `B1` profile is imported to certify `lambda_1 in [0.373846860274966, 0.373846860278541]` (establishing Morse index `>= 1`); excluding additional unstable spectrum in `Re mu >= 0` (exact Morse index 1) remains open.
+4. **Reproducibility and independent audit.** Running `cap/run_cap.py` regenerates all proof stages from `cap/b1_highprec.json` and `cap/mesh.json` and validates `cap/b1_cap_certificate.json` via the standalone arithmetic verifier `verification/verify_certificate.py`. An independent zero-trust audit (`verification/independent_audit.py`) checks `python-flint` ball-arithmetic primitives, re-evaluates the radii polynomial and `c_1` enclosure, and directly evaluates the canonical physical-space 1D Hou-Luo ODE residuals at 20 fixed off-node points across `X in [2.08e-20, 6.86e+59]`, confirming relative residuals `<= 2.2e-34`.

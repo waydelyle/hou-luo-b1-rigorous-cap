@@ -6,6 +6,7 @@ figures/diagnostic.png (<= 150 KB).
 """
 
 import json
+import math
 from pathlib import Path
 
 import matplotlib
@@ -56,6 +57,19 @@ def main() -> None:
     disc = (1.0 - Z1) ** 2 - 4.0 * Y0 * Z2
     r_min = ((1.0 - Z1) - np.sqrt(disc)) / (2.0 * Z2)
     r_max = ((1.0 - Z1) + np.sqrt(disc)) / (2.0 * Z2)
+
+    def fmt_sci_outward(val: float, digits: int, round_up: bool) -> str:
+        exp = math.floor(math.log10(abs(val)))
+        scale = 10.0 ** (digits - exp)
+        scaled = math.ceil(val * scale) if round_up else math.floor(val * scale)
+        mant = scaled / (10.0 ** digits)
+        if mant >= 10.0:
+            mant /= 10.0
+            exp += 1
+        return f"{mant:.{digits}f}e{exp:+03d}"
+
+    r_min_disp = fmt_sci_outward(r_min, 4, round_up=True)
+    r_max_disp = fmt_sci_outward(r_max, 4, round_up=False)
 
     # Style setup
     plt.rcParams.update({
@@ -150,8 +164,8 @@ def main() -> None:
     )
     ax.text(
         0.97, 0.04,
-        f"Root window: [{r_min:.4e}, {r_max:.4e}]\n"
-        f"$Y_0 \\leq 1.04\\times 10^{{-16}}$, $Z_0+Z_1 \\leq 0.1703$, $Z_2 \\leq 1.61\\times 10^5$",
+        f"Root window: [{r_min_disp}, {r_max_disp}]\n"
+        f"$Y_0 \\leq 1.04\\times 10^{{-16}}$, $Z_0+Z_1 \\leq 0.1703$, $Z_2 \\leq 1.62\\times 10^5$",
         transform=ax.transAxes,
         ha="right", va="bottom",
         fontsize=6.5,
@@ -190,7 +204,7 @@ def main() -> None:
         "", xy=(c0_val - 0.02, 0.52), xytext=(c_mid + 0.02, 0.52),
         arrowprops=dict(arrowstyle="<->", color="#2e7d32", lw=1.2),
     )
-    sub_top.text(0.5 * (c_mid + c0_val), 0.65, r"$\Delta c > 0.551$", ha="center",
+    sub_top.text(0.5 * (c_mid + c0_val), 0.65, r"$\Delta c > 0.55$", ha="center",
                  va="bottom", fontsize=7.5, fontweight="bold", color="#2e7d32")
     sub_top.text(c_mid, 0.17, "B1 (certified)\n2.447674694067243", ha="center",
                  va="top", fontsize=6.9, color="#133d73", fontweight="bold")
@@ -204,7 +218,7 @@ def main() -> None:
 
     # Lower sub-axes: clean verification summary card
     summary_text = (
-        "Certified 15-Digit Exponent Enclosure (width 7.70e-16)\n"
+        "Certified 15-Digit Exponent (width <= 7.71e-16)\n"
         "  c_1 in [2.44767469406724250878136,\n"
         "          2.44767469406724327917807]\n"
         "\n"
@@ -212,10 +226,10 @@ def main() -> None:
         "  inf_R V >= 0.16713057   c_1 - 2 >= 0.44767173\n"
         "  1/c_1 - 1/4 >= 0.15855052   N = 877 nodes\n"
         "\n"
-        "Independent Physical-Space ODE Audit (20 off-node X)\n"
-        "  Span: X in [2.08e-20, 6.85e+59]\n"
+        "Independent Physical-Space ODE Audit (20 fixed X)\n"
+        "  Span: X in [2.08e-20, 6.86e+59]\n"
         "  Max rel. residual (W eq):     8.36e-35\n"
-        "  Max rel. residual (Theta eq): 2.18e-34 (<= 2.2e-34)"
+        "  Max rel. residual (Theta eq): 2.19e-34 (<= 2.2e-34)"
     )
     ax.text(
         0.02, 0.00, summary_text,
@@ -236,7 +250,8 @@ def main() -> None:
         img.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(OUT_PNG, optimize=True)
     size_bytes = OUT_PNG.stat().st_size
     print(f"Wrote {OUT_PNG} ({size_bytes:,} bytes, {size_bytes / 1024:.1f} KB)")
-    assert size_bytes <= 150 * 1024, f"PNG exceeds 150 KB: {size_bytes} bytes"
+    if size_bytes > 150 * 1024:
+        raise ValueError(f"PNG exceeds 150 KB: {size_bytes} bytes")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,43 @@
+{
+  "title": "Whole-Line Rigorous Computer-Assisted Proof for the First Unstable 1D Hou-Luo Self-Similar Blow-Up Profile (B1)",
+  "description": "Self-contained whole-line computer-assisted proof (CAP) in python-flint (flint.arb ball arithmetic) establishing existence, C^infinity(R) smoothness, positivity, local uniqueness in a weighted L^infinity(R) ball of radius 1e-6, and a certified 15-digit scaling exponent enclosure c_1 in [2.44767469406724250878136, 2.44767469406724327917807] for the B1 self-similar blow-up profile of the 1D Hou-Luo model. Proves strict separation from the ground state B0 (Chen, Hou & Huang, arXiv:2106.05422) and from the monotone smooth profiles of Huang, Qin, Wang & Wei (arXiv:2308.01528) via non-monotonicity of W(X)/X. Derived from the companion numerical hierarchy (doi:10.5281/zenodo.25756826) and continued by the unstable-hierarchy eigenvalue certification (doi:10.5281/zenodo.25765630).",
+  "creators": [
+    {
+      "name": "Lyle, Wayde",
+      "affiliation": "Independent (Isle of Man)",
+      "orcid": "0009-0002-3379-4540"
+    }
+  ],
+  "license": "MIT",
+  "upload_type": "software",
+  "keywords": [
+    "1D Hou-Luo model",
+    "self-similar blow-up",
+    "computer-assisted proof",
+    "radii-polynomial",
+    "interval arithmetic",
+    "Arb",
+    "python-flint",
+    "3D Euler equations"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25756826",
+      "relation": "isDerivedFrom",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25765630",
+      "relation": "isContinuedBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25765631",
+      "relation": "isContinuedBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ]
+}

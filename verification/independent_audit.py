@@ -7,7 +7,7 @@ Checks:
 2. Independent flint.arb Radii Polynomial & Contraction checks at r0=1.3e-16 and r*=1e-6
    (both Z0+Z1+Z2*r < 1 and strict Z0+Z1+2*Z2*r < 1), exact roots [r_min, r_max],
    c_enclosure verification, exclusion of W=0 and ground state B0 (c0 ~ 2.99870).
-3. Direct physical-space 1D Hou-Luo self-similar ODE residual at 20 random off-node
+3. Direct physical-space 1D Hou-Luo self-similar ODE residual at 20 fixed off-node
    points X in (0, inf) using Wbar from cap/panels.json, computing U(X) directly via
    high-precision physical-space quadrature (zero shared code with cap/center.py).
 
@@ -28,6 +28,12 @@ import mpmath as mp
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CAP_DIR = REPO_ROOT / "cap"
+
+
+def require(cond: bool, msg: str) -> None:
+    """Explicit runtime check that remains active even under python -O."""
+    if not cond:
+        raise ValueError(msg)
 
 
 def ensure_center_artifacts(cap_dir: Path) -> None:
@@ -51,13 +57,13 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     # Check right_shift
     p_test = arb_poly([1, 2, 3, 4, 5])
     rs = p_test.right_shift(3)
-    assert rs.coeffs() == [arb(4), arb(5)], f"Unexpected right_shift: {rs}"
+    require(rs.coeffs() == [arb(4), arb(5)], f"Unexpected right_shift: {rs}")
     print(f"  arb_poly.right_shift(3) on [1,2,3,4,5] -> {rs.coeffs()} [OK]")
 
     # Check .upper()/.lower()/.abs_upper() exactness
     ball = arb("1.2345678901234567890123456789", "1e-20")
     for name, val in [("upper", ball.upper()), ("lower", ball.lower()), ("abs_upper", ball.abs_upper())]:
-        assert val.is_exact(), f"{name} is not exact!"
+        require(val.is_exact(), f"{name} is not exact!")
     print("  arb.upper(), arb.lower(), arb.abs_upper() all return exact dyadics [OK]")
 
     # Check str(42) serialization containment (does arb(x.str(42)) contain x?)
@@ -66,7 +72,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
         val = arb(str(rng.uniform(-10, 10)), str(10 ** rng.uniform(-38, -5)))
         s42 = val.str(42)
         val_rt = arb(s42)
-        assert val_rt.contains(val), f"str(42) roundtrip failed containment: {val} not in {val_rt}"
+        require(val_rt.contains(val), f"str(42) roundtrip failed containment: {val} not in {val_rt}")
     print("  50/50 random arb balls strictly contained in arb(x.str(42)) roundtrip [OK]")
 
     # Check default ctx.cap behavior on Series.inv / Series.exp
@@ -78,7 +84,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     rem_inv = (1 - p_pos * a_inv)(unit).abs_upper() / p_pos(unit).lower()
     inv_ball = a_inv + arb(0, rem_inv)
     for z_pt in [arb("-1"), arb("-0.73"), arb("0"), arb("0.41"), arb("1")]:
-        assert inv_ball(z_pt).contains(1 / p_pos(z_pt))
+        require(inv_ball(z_pt).contains(1 / p_pos(z_pt)), f"Series.inv enclosure failed at z={z_pt}")
     print(f"  Series.inv defect enclosure valid at all test points (rem={float(rem_inv):.3e}) [OK]")
 
     ensure_center_artifacts(cap_dir)
@@ -99,7 +105,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     r0 = arb(cert["r0"])
     rstar = arb(cert["r_star"])
 
-    assert Z1_tot >= Z1_sum, f"Z1_total {Z1_tot} < Z0 + sum(Z1_parts) {Z1_sum}"
+    require(bool(Z1_tot >= Z1_sum), f"Z1_total {Z1_tot} < Z0 + sum(Z1_parts) {Z1_sum}")
     Z1_eff = max(Z1_tot.upper(), Z1_sum.upper())
 
     def eval_radii(r):
@@ -116,15 +122,15 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
         print(f"    p_sharp(r) = Y0 + (Z0+Z1-1)r + Z2/2 r^2 <= {float(p_sharp.upper()):+.12e}  (< 0: {bool(p_sharp < 0)})")
         print(f"    contraction (Z0+Z1+Z2 r)                <= {float(c_1.upper()):.12f}  (< 1: {bool(c_1 < 1)})")
         print(f"    strict p'_cons+1 (Z0+Z1+2 Z2 r)         <= {float(c_2.upper()):.12f}  (< 1: {bool(c_2 < 1)})")
-        assert p_cons < 0 and p_sharp < 0 and c_1 < 1 and c_2 < 1
+        require(bool(p_cons < 0 and p_sharp < 0 and c_1 < 1 and c_2 < 1), f"Radii polynomial check failed at {label}")
 
     # Exact roots of conservative p_cons(r) = 0
     disc = (1 - Z1_eff) ** 2 - 4 * Y0 * Z2
-    assert disc > 0
+    require(bool(disc > 0), f"Non-positive discriminant: {disc}")
     r_min = ((1 - Z1_eff) - disc.sqrt()) / (2 * Z2)
     r_max = ((1 - Z1_eff) + disc.sqrt()) / (2 * Z2)
     print(f"  Conservative root window [r_min, r_max] = [{float(r_min.upper()):.6e}, {float(r_max.lower()):.6e}]")
-    assert r_min < r0 < rstar < r_max
+    require(bool(r_min < r0 < rstar < r_max), "r0 and r* are not strictly inside (r_min, r_max)")
 
     # Independent ell_hat and c_1 enclosure
     be = arb(1) / 4
@@ -132,8 +138,8 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     cbar = arb(center["c"])
     c_lo_cert = arb(cert["c_enclosure"][0])
     c_hi_cert = arb(cert["c_enclosure"][1])
-    assert c_lo_cert < cbar - ell_hat * r0
-    assert cbar + ell_hat * r0 < c_hi_cert
+    require(bool(c_lo_cert < cbar - ell_hat * r0), "c_enclosure lower bound does not enclose cbar - ell_hat*r0")
+    require(bool(cbar + ell_hat * r0 < c_hi_cert), "c_enclosure upper bound does not enclose cbar + ell_hat*r0")
     c_width = c_hi_cert - c_lo_cert
     print(f"  Independent ell_hat = {ell_hat.str(20)}")
     print(f"  c_1 certified interval: [{cert['c_enclosure'][0]}, {cert['c_enclosure'][1]}]")
@@ -141,15 +147,15 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
 
     # Verify exclusion of W=0 and ground state B0 (c0 = 2.99870 +/- 0.00006)
     wnorm = arb(center["Wnorm"])
-    assert wnorm - rstar > arb(4)
+    require(bool(wnorm - rstar > arb(4)), "Failed to exclude W=0")
     c0_ball = arb("2.99870", "0.00006")
-    assert not c0_ball.overlaps(c_lo_cert.union(c_hi_cert))
-    assert cbar + ell_hat * rstar < arb("2.45") < arb("2.99")
+    require(not c0_ball.overlaps(c_lo_cert.union(c_hi_cert)), "c_1 enclosure overlaps ground state c_0")
+    require(bool(cbar + ell_hat * rstar < arb("2.45") < arb("2.99")), "c_1 ball does not exclude ground state c_0")
     print("  Strictly excludes W=0 (||Wbar|| > 4.54 >> 1e-6) AND B0 (c_0 ~ 2.99870) [OK]")
 
     print("\n" + "=" * 72)
     print("3. DIRECT PHYSICAL-SPACE 1D HOU-LUO SELF-SIMILAR ODE RESIDUAL CHECK")
-    print("   AT 20 RANDOM OFF-NODE POINTS X in (0, inf)")
+    print("   AT 20 FIXED OFF-NODE POINTS X in (0, inf)")
     print("=" * 72)
 
     panels_raw = json.loads((cap_dir / "panels.json").read_text())
@@ -157,7 +163,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     U = int(center["U"])
     rate = int(center["rate"])
     J = int(center["J"])
-    assert len(panels_raw) == J
+    require(len(panels_raw) == J, f"Expected {J} panels, found {len(panels_raw)}")
 
     # Load polynomial midpoints into mpmath for independent high-precision physical-space evaluation
     step_mp = mp.mpf(1) / rate
@@ -202,7 +208,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     for j in range(1, J):
         max_w_gap = max(max_w_gap, abs(eval_poly(W_polys[j - 1], mp.mpf(1)) - eval_poly(W_polys[j], mp.mpf(-1))))
         max_p_gap = max(max_p_gap, abs(eval_poly(P_polys[j - 1], mp.mpf(1)) - eval_poly(P_polys[j], mp.mpf(-1))))
-    assert eval_poly(W_polys[J - 1], mp.mpf(1)) == 0
+    require(eval_poly(W_polys[J - 1], mp.mpf(1)) == 0, "Right-endpoint Wbar ramp does not vanish at z=1")
     print(f"  All {J} cells checked: max W knot gap = {float(max_w_gap):.3e}, max P knot gap = {float(max_p_gap):.3e} [OK]")
 
     # Independent cbar recomputation by 24-point Gauss-Legendre on all 6080 cells
@@ -232,7 +238,7 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     cbar_ind = -2 + (4 / mp.pi) * int_W
     print(f"  Independent cbar = {mp.nstr(cbar_ind, 35)}", flush=True)
     print(f"  |cbar_ind - cbar_cert| = {float(abs(cbar_ind - c_mp)):.3e} [OK]", flush=True)
-    assert abs(cbar_ind - c_mp) < mp.mpf("1e-32")
+    require(abs(cbar_ind - c_mp) < mp.mpf("1e-32"), f"Independent cbar mismatch: {abs(cbar_ind - c_mp)}")
 
     ea_list = [mp.exp(mp.mpf(L) + mp.mpf(j) / rate) for j in range(J)]
     mh_z = [m_mp + h_mp * z for z in gl_z]
@@ -331,8 +337,8 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     ]
     mesh_set = set(json.loads((cap_dir / "mesh.json").read_text()))
     for sv in test_s_list:
-        assert abs(sv * 20 - round(sv * 20)) > 1e-3, f"Point {sv} is on a cell knot!"
-        assert int(round(sv * 1000)) not in mesh_set, f"Point {sv} is on a mesh node!"
+        require(abs(sv * 20 - round(sv * 20)) > 1e-3, f"Point {sv} is on a cell knot!")
+        require(int(round(sv * 1000)) not in mesh_set, f"Point {sv} is on a mesh node!")
 
     print(f"  {'s':>8s}  {'X=exp(s)':>12s}  {'V_phys=c+U/X':>15s}  {'|V-Vhat|':>11s}  {'rel_res_W':>11s}  {'rel_res_Th':>11s}")
     max_v_diff = mp.mpf(0)
@@ -375,9 +381,9 @@ def run_audit(cap_dir: Path, output_path: Path | None = None) -> int:
     print(f"\n  Max |V_phys - Vhat| across 20 off-node points = {float(max_v_diff):.3e}  (certified V_error = {ve_cert:.3e})")
     print(f"  Max relative physical ODE residual (W eq)     = {float(max_res_W):.3e}")
     print(f"  Max relative physical ODE residual (Theta eq) = {float(max_res_Th):.3e}")
-    assert float(max_v_diff) < ve_cert
-    assert float(max_res_W) < 1e-30
-    assert float(max_res_Th) < 1e-30
+    require(float(max_v_diff) < ve_cert, f"max |V_phys - Vhat| ({float(max_v_diff):.3e}) >= V_error ({ve_cert:.3e})")
+    require(float(max_res_W) < 1e-30, f"max relative W residual too large: {float(max_res_W):.3e}")
+    require(float(max_res_Th) < 1e-30, f"max relative Theta residual too large: {float(max_res_Th):.3e}")
 
     if output_path is not None:
         summary = {
